@@ -8,7 +8,7 @@
         <meta name="viewport" content="width=device-width, initial-scale=1" />
         <meta
             http-equiv="Content-Security-Policy"
-            content="default-src 'self'; base-uri 'self'; object-src 'none'; frame-src https://www.youtube-nocookie.com; form-action 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' http: https: file: data: blob:; font-src 'self' data:; media-src 'self' http: https: file: data: blob:; connect-src 'self' http: https: ws: wss: blob: data:; worker-src 'self' blob:"
+            content="default-src 'self'; base-uri 'self'; object-src 'none'; frame-src https://www.youtube-nocookie.com; form-action 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' http: https: file: data: blob:; font-src 'self' data:; media-src 'self' http: https: file: data: blob:; connect-src 'self' http: https: ws: wss: blob: data:; worker-src 'self' blob:"
         />
         <meta property="og:type" content="website" />
         <meta property="og:title" content="IPTVnator" />
@@ -26,10 +26,6 @@
         <link rel="icon" type="image/x-icon" href="assets/icons/favicon.ico" />
         <script src="assets/app-config.js" defer></script>
         <style>
-            /* Inline splash — paints immediately while the JS bundle and the
-               styles.css (~300KB) are still downloading and Angular is
-               bootstrapping. Removed from the DOM by main.ts after
-               bootstrapApplication() resolves. No assets, zero extra HTTP. */
             #initial-splash {
                 position: fixed;
                 inset: 0;
@@ -40,35 +36,62 @@
                 gap: 18px;
                 background: #1f1f23;
                 color: #f5f5f7;
-                font-family:
-                    -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto,
-                    'Helvetica Neue', Arial, sans-serif;
+                font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
                 z-index: 99999;
             }
-            #initial-splash .splash-mark {
-                font-size: 18px;
-                font-weight: 600;
-                letter-spacing: 0.04em;
-                opacity: 0.85;
-            }
+            #initial-splash .splash-mark { font-size: 18px; font-weight: 600; letter-spacing: 0.04em; opacity: 0.85; }
             #initial-splash .splash-spinner {
-                width: 28px;
-                height: 28px;
+                width: 28px; height: 28px;
                 border: 3px solid rgba(255, 255, 255, 0.12);
                 border-top-color: rgba(255, 255, 255, 0.7);
                 border-radius: 50%;
                 animation: initial-splash-spin 0.9s linear infinite;
             }
-            @keyframes initial-splash-spin {
-                to {
-                    transform: rotate(360deg);
-                }
+            @keyframes initial-splash-spin { to { transform: rotate(360deg); } }
+
+            /* -------------------------------------------------- */
+            /* 非アクティブ時（マウス停止時）に映像を全体へ拡張するCSS */
+            /* -------------------------------------------------- */
+            
+            /* アニメーションのスムーズ切り替え */
+            mat-sidenav, mat-toolbar, header, .sidebar, .navigation, mat-sidenav-content {
+                transition: all 0.3s ease !important;
             }
-            @media (prefers-reduced-motion: reduce) {
-                #initial-splash .splash-spinner {
-                    animation: none;
-                    opacity: 0.6;
-                }
+
+            /* UI要素の完全隠蔽 */
+            body.user-inactive mat-sidenav,
+            body.user-inactive mat-toolbar,
+            body.user-inactive header,
+            body.user-inactive .sidebar,
+            body.user-inactive .navigation {
+                display: none !important;
+            }
+
+            /* サイドバーの余白・背景領域を消滅させてプレイヤーを100%全域に広げる */
+            body.user-inactive mat-sidenav-content,
+            body.user-inactive .mat-drawer-content,
+            body.user-inactive main,
+            body.user-inactive app-player,
+            body.user-inactive video-player,
+            body.user-inactive .player-container {
+                margin: 0 !important;
+                padding: 0 !important;
+                width: 100vw !important;
+                height: 100vh !important;
+                max-width: 100% !important;
+                max-height: 100% !important;
+                position: fixed !important;
+                top: 0 !important;
+                left: 0 !important;
+                z-index: 9999 !important;
+                background: #000 !important;
+            }
+
+            /* 内部の<video>タグ要素を枠いっぱいにフィッティング */
+            body.user-inactive video {
+                width: 100% !important;
+                height: 100% !important;
+                object-fit: contain !important;
             }
         </style>
     </head>
@@ -78,5 +101,22 @@
             <span class="splash-spinner" aria-hidden="true"></span>
         </div>
         <app-root></app-root>
+
+        <script>
+            (function() {
+                let timeout;
+                function resetTimer() {
+                    document.body.classList.remove('user-inactive');
+                    clearTimeout(timeout);
+                    // マウス移動停止から2秒後にUI領域を完全消去して動画を画面いっぱいに拡大
+                    timeout = setTimeout(() => {
+                        document.body.classList.add('user-inactive');
+                    }, 2000);
+                }
+
+                document.addEventListener('mousemove', resetTimer);
+                document.addEventListener('click', resetTimer);
+            })();
+        </script>
     </body>
 </html>

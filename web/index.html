@@ -1,10 +1,72 @@
 <!DOCTYPE html>
 <html lang="ja">
-    <head>
-        <meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
-        <title>iptvnator-multi</title>
-    </head>
-    <body>
-        <iframe src="" width="500" height="500"></iframe>
-    </body>
+<head>
+  <meta charset="UTF-8">
+  <title>4画面同時モニタリング</title>
+  <style>
+    /* 画面全体の余白を消し、スクロールバーを非表示にする */
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      width: 100vw;
+      height: 100vh;
+      overflow: hidden;
+      background-color: #000;
+    }
+
+    /* 2x2のグリッド配置（画面をピッタリ4等分） */
+    .grid-container {
+      display: grid;
+      grid-template-columns: 1fr 1fr; /* 左右 50% */
+      grid-template-rows: 1fr 1fr;    /* 上下 50% */
+      width: 100%;
+      height: 100%;
+      gap: 2px;             /* 枠線（黒いスキマ）の太さ */
+      background-color: #222; /* 枠線の色 */
+    }
+
+    /* 各枠とiframeの設定 */
+    .pane {
+      width: 100%;
+      height: 100%;
+      background-color: #000;
+    }
+
+    .pane iframe {
+      width: 100%;
+      height: 100%;
+      border: none;
+      display: block;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="grid-container">
+    <!-- エリア1 (左上) -->
+    <div class="pane">
+      <iframe src="http://100.118.182.84:4333/workspace/dashboard"></iframe>a
+    </div>
+
+    <!-- エリア2 (右上) -->
+    <div class="pane">
+      <iframe src="http://100.118.182.84:4333/workspace/dashboard"></iframe>
+    </div>
+
+    <!-- エリア3 (左下) -->
+    <div class="pane">
+      <iframe src="http://100.118.182.84:4333/workspace/dashboard"></iframe>
+    </div>
+
+    <!-- エリア4 (右下) -->
+    <div class="pane">
+      <iframe src="http://100.118.182.84:4333/workspace/dashboard"></iframe>
+    </div>
+  </div>
+
+</body>
 </html>
